@@ -2,11 +2,20 @@ SCENES =
 SCENES += QubitSuperposition
 SCENES += QuantumComputing
 SCENES += Abstraction
+SCENES += BlackbodyRadiationSetup
+SCENES += UltravioletCatastrophe
+SCENES += BohrHydrogenModel
+SCENES += DeBroglieWaves
+SCENES += Schrodinger
+SCENES += HeisenbergUncertainty
+SCENES += BornRuleVisualization
+SCENES += DiracNotation
+SCENES += SuperpositionGraph
 
 # RENDERER = --renderer opengl
 RENDERER = --renderer cairo
 
-QUALITY = -qm
+QUALITY = -qh
 
 .PHONY: clean
 clean:
@@ -21,7 +30,10 @@ scene:
 scene-run:
 	manim-slides $(NAME)
 
+.PHONY: render
+render:
+	manim-slides render $(RENDERER) $(QUALITY) main.py $(SCENES)
+
 .PHONY: run
 run:
-	manim-slides render $(RENDERER) $(QUALITY) main.py $(SCENES)
 	manim-slides $(SCENES)

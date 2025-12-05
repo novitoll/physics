@@ -1535,7 +1535,7 @@ class BornRuleVisualization(Helper):
     def construct(self):
         self.show_intro()
         self.show_all()
-    
+
     def show_intro(self):
         title = Title("Wave Function vs. Probability Density", font_size=36)
         self.play(Write(title), run_time=1.0)
@@ -1821,7 +1821,7 @@ class DiracNotation(Helper):
         self.next_slide()
 
         braket = MathTex(
-            r"\left\langle \Psi^\star \middle| \Psi \right\rangle", 
+            r"\left\langle \Psi^\star \middle| \Psi \right\rangle",
         ).scale(0.8)
         braket.next_to(bra1, DOWN * 1.5)
         txt3 = Text("\"bra-key\" or Inner Product", color=YELLOW, font_size=22)
@@ -1847,8 +1847,192 @@ class DiracNotation(Helper):
 
 class SuperpositionGraph(Helper):
     def construct(self):
-        title = Title("Superposition & Schrodinger's cat")
+        title = Title("Superposition and Schrödinger's cat")
         self.play(Create(title))
+
+        form = MathTex(
+            r"|Q\rangle=\sqrt{\frac{1}{2}}|Y\rangle+\sqrt{\frac{1}{2}}|N\rangle",
+        ).next_to(title, DOWN).to_edge(LEFT)
+
+        self.play(FadeIn(form))
+
+        # Source: https://www.youtube.com/watch?v=xoKDuc5uE5s
+        img1 = ImageMobject("./cat.png")
+        img1.next_to(form, DOWN)
+        self.add(img1)
+        img2 = ImageMobject("./cat1.png")
+        img2.next_to(img1, RIGHT)
+        self.add(img2)
+
+        txt3 = Text("Copenhagen Interpretation", color=ORANGE, font_size=32)
+        txt3.to_edge(DOWN)
+        self.play(Create(txt3))
 
         self.next_slide()
         self.wait()
+
+
+
+class BellInequalityVisualization(Slide):
+    """
+    Visualizes the setup, classical limit, and quantum violation of Bell's Inequality 
+    using the CHSH formulation.
+    """
+
+    def construct(self):
+
+        # --- Constants ---
+        QUANTUM_MAX = 2 * np.sqrt(2) # Approx 2.828
+        CLASSICAL_MAX = 2.0
+
+        # --- Scene 1: Introduction and Setup ---
+
+        title = Text("Bell's Inequality and Entanglement (CHSH Test)", font_size=40).to_edge(UP)
+        self.play(Write(title))
+        self.next_slide()
+
+        # 1. Setup: Entangled Source, Alice, and Bob
+        source = Dot(color=YELLOW).move_to(ORIGIN)
+        source_label = Text("Source (Entangled Pair)", font_size=32).next_to(source, DOWN)
+
+        alice_pos = LEFT * 5
+        bob_pos = RIGHT * 5
+
+        alice = Circle(radius=0.7, color=BLUE).move_to(alice_pos)
+        alice_label = Text("Alice's Lab", font_size=30).next_to(alice, UP)
+
+        bob = Circle(radius=0.7, color=RED).move_to(bob_pos)
+        bob_label = Text("Bob's Lab", font_size=30).next_to(bob, UP)
+
+        self.play(
+            FadeIn(source, source_label),
+            FadeIn(alice, alice_label),
+            FadeIn(bob, bob_label)
+        )
+        self.next_slide()
+
+        # Animate particle transmission
+        p1 = Dot(color=BLUE_A).move_to(source.get_center())
+        p2 = Dot(color=RED_A).move_to(source.get_center())
+
+        self.play(
+            p1.animate.move_to(alice.get_center()),
+            p2.animate.move_to(bob.get_center()),
+            run_time=1.5
+        )
+        self.wait(0.5)
+
+        self.play(FadeOut(p1, p2))
+        self.next_slide()
+
+        # 2. Measurement Settings
+
+        # Alice's settings (a, a')
+        a_label = MathTex(r"a, a'", color=BLUE).scale(1.2).next_to(alice, DOWN)
+
+        # Bob's settings (b, b')
+        b_label = MathTex(r"b, b'", color=RED).scale(1.2).next_to(bob, DOWN)
+
+        self.play(Write(a_label), Write(b_label))
+        self.next_slide()
+
+        # 3. The Bell Parameter S (CHSH form)
+
+        S_eq = MathTex(
+            r"S = E(a, b) - E(a, b') + E(a', b) + E(a', b')",
+            font_size=40
+        ).move_to(ORIGIN).shift(DOWN * 1.5)
+
+        E_def = MathTex(
+            r"E(a, b) = P(A=B|a, b) - P(A\neq B|a, b)",
+            font_size=30
+        ).next_to(S_eq, DOWN, buff=0.5).set_color(YELLOW)
+
+        self.play(Write(S_eq), Write(E_def))
+        self.next_slide()
+
+        # --- Scene 2: Classical vs. Quantum Limits ---
+
+        self.play(
+            FadeOut(source, source_label, alice, alice_label, bob, bob_label, a_label, b_label, E_def, title),
+            S_eq.animate.move_to(UP * 2)
+        )
+
+        # 4. Classical Limit (Local Realism)
+        classical_box = SurroundingRectangle(S_eq, color=GRAY, buff=0.5)
+
+        classical_limit_text = MathTex(
+            r"|S| \le 2",
+            font_size=80,
+            color=GREEN
+        ).move_to(ORIGIN).shift(DOWN * 0.5)
+
+        classical_realism = Text("Classical (Local Realism) Boundary:", font_size=30).next_to(classical_limit_text, UP, buff=0.5)
+
+        self.play(
+            Create(classical_box),
+            Write(classical_realism),
+            Write(classical_limit_text),
+            run_time=2
+        )
+        self.next_slide()
+
+        # 5. Quantum Prediction and Violation
+
+        quantum_limit_text = MathTex(
+            r"|S| \le 2\sqrt{2} \approx 2.828",
+            font_size=80,
+            color=RED
+        ).move_to(ORIGIN).shift(DOWN * 0.5)
+
+        quantum_label = Text("Quantum Mechanical Maximum (Tsirelson Bound):", font_size=30).next_to(quantum_limit_text, UP, buff=0.5).set_color(RED)
+
+        # Replace the classical limit with the quantum limit
+        self.play(
+            Transform(classical_limit_text, quantum_limit_text),
+            Transform(classical_realism, quantum_label),
+            classical_box.animate.set_color(RED),
+            run_time=1.5
+        )
+        self.next_slide()
+
+        # 6. Visualization of the Violation
+
+        # Create a number line to show the boundary
+        num_line = NumberLine(
+            x_range=[-3, 3, 1],
+            length=10,
+            color=WHITE,
+            include_numbers=True,
+        ).shift(DOWN * 2)
+
+        # Highlight Classical Range (-2 to 2)
+        classical_range = Rectangle(
+            width=4,
+            height=0.5,
+            color=GREEN,
+            fill_opacity=0.5
+        ).move_to(num_line.n2p(0)).shift(UP * 0.3)
+
+        # Highlight Quantum Maximum (2.828)
+        quantum_max_point = Triangle(fill_opacity=1, color=RED).scale(0.15).move_to(num_line.n2p(QUANTUM_MAX)).shift(UP * 0.3)
+        quantum_min_point = Triangle(fill_opacity=1, color=RED).scale(0.15).move_to(num_line.n2p(-QUANTUM_MAX)).shift(UP * 0.3)
+
+        self.play(
+            FadeOut(S_eq, classical_box, classical_limit_text, classical_realism),
+            Create(num_line),
+            FadeIn(classical_range),
+            Write(Text("Classical Limit (|S| ≤ 2)").next_to(classical_range, UP, buff=0.1).set_color(GREEN))
+        )
+        self.next_slide()
+
+        self.play(
+            FadeIn(quantum_max_point),
+            FadeIn(quantum_min_point),
+            Write(Text("Quantum Test Results").next_to(quantum_max_point, DOWN * 2.0 + LEFT, buff=0.1).shift(DOWN).scale(0.4).set_color(RED))
+        )
+
+        self.wait(2)
+        self.next_slide()
+
+

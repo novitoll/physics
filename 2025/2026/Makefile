@@ -11,6 +11,7 @@ SCENES += HeisenbergUncertainty
 SCENES += BornRuleVisualization
 SCENES += DiracNotation
 SCENES += SuperpositionGraph
+SCENES += BellInequalityVisualization
 
 # RENDERER = --renderer opengl
 RENDERER = --renderer cairo

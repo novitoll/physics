@@ -14,9 +14,10 @@ SCENES += SuperpositionGraph
 SCENES += BellInequalityVisualization
 
 # RENDERER = --renderer opengl
-RENDERER = --renderer cairo
+# --renderer cairo
+RENDERER = 
 
-QUALITY = -qh
+QUALITY = 
 
 .PHONY: clean
 clean:

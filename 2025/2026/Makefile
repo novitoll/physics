@@ -12,6 +12,7 @@ SCENES += BornRuleVisualization
 SCENES += DiracNotation
 SCENES += SuperpositionGraph
 SCENES += BellInequalityVisualization
+SCENES += QubitSuperposition
 
 # RENDERER = --renderer opengl
 # --renderer cairo
@@ -39,3 +40,7 @@ render:
 .PHONY: run
 run:
 	manim-slides $(SCENES)
+
+.PHONY: video
+video:
+	manim -qh --concatenate -o combined_video.mp4 main.py $(SCENES)
